@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎃 Votação de Fantasia - Halloween 🎃</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Roboto:wght@400;700&display=swap');
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      /* mantive o mesmo gradiente e cores, removi a imagem que causava erro */
+      background: linear-gradient(180deg, #1a001a 0%, #3b003b 100%);
+      color: #f8f8ff;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-family: 'Creepster', cursive;
+      color: #ff7518;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 6px #000;
+    }
+
+    h3, h2 {
+      color: #ffcc66;
+      text-shadow: 1px 1px 4px #000;
+    }
+
+    input, select, button {
+      font-size: 16px;
+      padding: 10px;
+      margin: 5px;
+      border-radius: 10px;
+      border: 2px solid #ff7518;
+      background-color: #2a002a;
+      color: #fff;
+      outline: none;
+    }
+
+    input::placeholder {
+      color: #bbb;
+    }
+
+    button {
+      background: #ff7518;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #ff9933;
+      transform: scale(1.05);
+    }
+
+    .card {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 15px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(255,117,24,0.6);
+      margin: 10px auto;
+      max-width: 400px;
+      border: 1px solid #ff7518;
+    }
+
+    .card h3 {
+      color: #ffcc66;
+    }
+
+    .reset {
+      background: #cc0000;
+      color: white;
+      margin-top: 20px;
+      border: none;
+      box-shadow: 0 0 8px #ff0000;
+    }
+
+    .reset:hover {
+      background: #ff3333;
+    }
+
+    #ranking {
+      margin-top: 30px;
+    }
+
+    #ranking p {
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 1px 1px 3px #000;
+    }
+
+    footer {
+      margin-top: 40px;
+      font-size: 14px;
+      color: #999;
+    }
+
+    .emoji {
+      font-size: 1.3em;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎃 Votação de Fantasia 🕸️</h1>
+  <p>Escolha a fantasia mais assustadora ou criativa da turma! 👻</p>
+
+  <h3>Adicionar Participante</h3>
+  <input type="text" id="nome" placeholder="Nome do participante">
+  <select id="turma">
+    <option value="">Selecione a turma</option>
+    <option value="9º Ano">9º Ano</option>
+    <option value="1º Ano">1º Ano</option>
+    <option value="2º Ano">2º Ano</option>
+    <option value="3º Ano">3º Ano</option>
+  </select>
+  <button onclick="adicionarParticipante()">🧛‍♂️ Adicionar</button>
+
+  <h3>Participantes</h3>
+  <div id="participantes"></div>
+
+  <h2>📊 Ranking das Fantasias</h2>
+  <div id="ranking"></div>
+
+  <button class="reset" onclick="resetar()">💀 Limpar Votos</button>
+
+  <footer>
+    <p>Desenvolvido para o Halloween 🕷️ por <strong>Carol</strong></p>
+  </footer>
+
+  <script>
+    let participantes = JSON.parse(localStorage.getItem("votosHalloween")) || [];
+
+    const participantesDiv = document.getElementById("participantes");
+    const rankingDiv = document.getElementById("ranking");
+
+    function atualizarTela() {
+      participantesDiv.innerHTML = participantes.map((p, i) => `
+        <div class="card">
+          <h3>🧙‍♀️ ${p.nome}</h3>
+          <p>Turma: ${p.turma}</p>
+          <p>Votos: <strong>${p.votos}</strong> 🧡</p>
+          <button onclick="votar(${i})">🎃 Votar</button>
+        </div>
+      `).join("");
+
+      const ordenado = [...participantes].sort((a,b) => b.votos - a.votos);
+      rankingDiv.innerHTML = ordenado.map((p, idx) =>
+        `<p><span class="emoji">👻</span> <strong>${idx+1}º</strong> ${p.nome} (${p.turma}) — ${p.votos} voto(s)</p>`
+      ).join("");
+    }
+
+    function adicionarParticipante() {
+      const nome = document.getElementById("nome").value.trim();
+      const turma = document.getElementById("turma").value;
+      if (!nome || !turma) {
+        alert("Preencha o nome e selecione a turma!");
+        return;
+      }
+      participantes.push({ nome, turma, votos: 0 });
+      salvar();
+      document.getElementById("nome").value = "";
+      document.getElementById("turma").value = "";
+      atualizarTela();
+    }
+
+    function votar(i) {
+      participantes[i].votos++;
+      salvar();
+      atualizarTela();
+    }
+
+    function salvar() {
+      localStorage.setItem("votosHalloween", JSON.stringify(participantes));
+    }
+
+    function resetar() {
+      if (confirm("Tem certeza que deseja apagar todos os votos e participantes? 💀")) {
+        participantes = [];
+        salvar();
+        atualizarTela();
+      }
+    }
+
+    atualizarTela();
+  </script>
+</body>
+</html>
